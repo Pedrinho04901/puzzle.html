@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+<title>Desbloqueie Nosso Amor 💙</title>
+
+<style>
+
+body{
+margin:0;
+height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+background:radial-gradient(circle,#020617,#000);
+color:white;
+font-family:system-ui;
+overflow:hidden;
+}
+
+h1{
+margin-bottom:15px;
+animation:fade 2s ease;
+}
+
+@keyframes fade{
+from{opacity:0;transform:translateY(-20px)}
+to{opacity:1}
+}
+
+/* PUZZLE */
+
+#puzzle{
+width:360px;
+height:360px;
+display:grid;
+grid-template-columns:repeat(3,1fr);
+grid-template-rows:repeat(3,1fr);
+gap:4px;
+}
+
+.piece{
+background-image:url("foto1.jpeg");
+background-size:300% 300%;
+border-radius:10px;
+cursor:pointer;
+transition:.25s;
+box-shadow:0 0 10px rgba(0,150,255,.4);
+}
+
+.piece:hover{
+transform:scale(1.05);
+}
+
+.empty{
+background:none;
+box-shadow:none;
+cursor:default;
+}
+
+/* OVERLAY FINAL */
+
+#overlay{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:black;
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:28px;
+opacity:0;
+pointer-events:none;
+transition:1.5s;
+}
+
+#overlay.show{
+opacity:1;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Monte nossa história 💙</h1>
+
+<div id="puzzle"></div>
+
+<div id="overlay">
+✨ Desbloqueando o presente... ✨
+</div>
+
+<script>
+
+/* CONFIG */
+const size=3;
+const puzzle=document.getElementById("puzzle");
+let pieces=[];
+
+/* CRIAR PEÇAS */
+
+for(let i=0;i<size*size;i++){
+
+const piece=document.createElement("div");
+piece.classList.add("piece");
+
+if(i===size*size-1){
+piece.classList.add("empty");
+}else{
+
+const x=(i%size)*50;
+const y=Math.floor(i/size)*50;
+
+piece.style.backgroundPosition=`${x}% ${y}%`;
+}
+
+piece.dataset.index=i;
+pieces.push(piece);
+}
+
+/* EMBARALHAR CORRETAMENTE */
+
+function shuffle(){
+
+do{
+pieces.sort(()=>Math.random()-0.5);
+}while(isSolved());
+
+render();
+}
+
+function render(){
+puzzle.innerHTML="";
+pieces.forEach(p=>puzzle.appendChild(p));
+}
+
+shuffle();
+
+/* MOVIMENTO */
+
+puzzle.addEventListener("click",e=>{
+
+const clicked=e.target;
+if(!clicked.classList.contains("piece")) return;
+
+const empty=document.querySelector(".empty");
+
+const children=[...puzzle.children];
+
+const ci=children.indexOf(clicked);
+const ei=children.indexOf(empty);
+
+if(canMove(ci,ei)){
+swap(ci,ei);
+checkWin();
+}
+
+});
+
+function canMove(i,e){
+
+const r=Math.floor(i/size);
+const c=i%size;
+
+const er=Math.floor(e/size);
+const ec=e%size;
+
+return(
+(r===er && Math.abs(c-ec)===1)||
+(c===ec && Math.abs(r-er)===1)
+);
+}
+
+function swap(i,e){
+[pieces[i],pieces[e]]=[pieces[e],pieces[i]];
+render();
+}
+
+/* CHECAR VITÓRIA */
+
+function isSolved(){
+return pieces.every((p,i)=>p.dataset.index==i);
+}
+
+function checkWin(){
+
+if(!isSolved()) return;
+
+const overlay=document.getElementById("overlay");
+overlay.classList.add("show");
+
+/* SOM CINEMÁTICO OPCIONAL */
+navigator.vibrate?.(300);
+
+/* REDIRECIONA PARA PRESENTE */
+setTimeout(()=>{
+window.location.href="index.html";
+},3000);
+
+}
+
+</script>
+
+</body>
+</html>
